@@ -1,0 +1,232 @@
+@import './styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--pg-canvas);
+    color: var(--pg-text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Mobile safe-area inset helpers for notched screens and gesture nav bars */
+.pg-safe-top {
+  padding-top: max(0.625rem, env(safe-area-inset-top));
+}
+
+.pg-safe-bottom {
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.pg-scroll-contain {
+  overscroll-behavior: contain;
+}
+
+/* Custom subtle scrollbars */
+.pg-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.pg-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pg-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--pg-scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.pg-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--pg-scrollbar-thumb-hover);
+}
+
+.pg-scroll {
+  scrollbar-color: var(--pg-scrollbar-thumb) transparent;
+  scrollbar-width: thin;
+}
+
+/* Reading canvas theme filter (non-destructive presentation filter) */
+.pg-page-surface {
+  background-color: var(--pg-page-bg);
+  box-shadow: var(--pg-page-shadow);
+}
+
+.pg-pdf-canvas {
+  display: block;
+  filter: var(--pg-canvas-filter);
+  transition: filter 180ms ease;
+}
+
+/* Skeleton shimmer */
+@keyframes pg-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.pg-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--pg-skeleton) 25%,
+    var(--pg-skeleton-shine) 50%,
+    var(--pg-skeleton) 75%
+  );
+  background-size: 200% 100%;
+  animation: pg-shimmer 1.6s ease-in-out infinite;
+}
+
+/* PDF.js TextLayer styling (aligned to --scale-factor and data-main-rotation) */
+.textLayer {
+  position: absolute;
+  text-align: initial;
+  top: 0;
+  left: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  -webkit-text-size-adjust: none;
+  -moz-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: var(--pg-focus);
+  z-index: 2;
+}
+
+.textLayer[data-main-rotation='90'] {
+  transform: rotate(90deg) translateY(-100%);
+}
+
+.textLayer[data-main-rotation='180'] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+
+.textLayer[data-main-rotation='270'] {
+  transform: rotate(270deg) translateX(-100%);
+}
+
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.textLayer span.markedContent {
+  top: 0;
+  height: 0;
+}
+
+.textLayer ::selection {
+  background: var(--pg-selection-bg);
+  color: transparent;
+}
+
+.textLayer br::selection {
+  background: transparent;
+}
+
+.textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: -1;
+  cursor: default;
+  user-select: none;
+}
+
+.textLayer .endOfContent.active {
+  top: 0;
+}
+
+/* Focus-visible polish using theme focus token */
+.pg-focus-ring:focus-visible {
+  outline: 2px solid var(--pg-focus);
+  outline-offset: 2px;
+}
+
+/* Temporary focus pulse when jumping to an annotation from the review drawer */
+@keyframes pg-flash-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  25%,
+  65% {
+    opacity: 0.95;
+    filter: drop-shadow(0 0 8px var(--pg-focus));
+  }
+}
+
+.pg-flash-pulse {
+  animation: pg-flash-pulse 1.2s ease-in-out 1;
+}
+
+/* Clean print media rules hiding viewer chrome so annotated PDF pages print cleanly */
+@media print {
+  header,
+  aside,
+  nav,
+  [role='search'],
+  [role='dialog'],
+  [data-search-overlay] {
+    display: none !important;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .pg-pdf-canvas {
+    filter: none !important;
+  }
+
+  .pg-page-surface {
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+    margin: 0 auto !important;
+  }
+}
+
+/* Subtle architectural grid overlay inside hero wash */
+.pg-grid-backdrop {
+  background-image: linear-gradient(to right, var(--pg-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pg-border) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 80% 65% at 50% 20%, #000 25%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 20%, #000 25%, transparent 100%);
+}

@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Tests & reports
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# Android generated / build artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Logs & OS noise
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
